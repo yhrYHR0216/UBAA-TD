@@ -121,9 +121,13 @@ class _TdExercisePageState extends State<TdExercisePage> {
       controller: controller,
       enabled: !_saving,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(labelText: label, suffixText: '次'),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: '次',
+        errorMaxLines: 3,
+      ),
       validator: (text) {
-        final number = int.tryParse(text ?? '');
+        final number = int.tryParse(text ?? '', radix: 10);
         return number == null || number < min || number > 9999
             ? '请输入 $min 到 9999 之间的整数'
             : null;
@@ -139,20 +143,68 @@ class _TdExercisePageState extends State<TdExercisePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${progress.completed} / ${progress.target} 次'),
+            Wrap(
+              spacing: 16,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  '${progress.completed} / ${progress.target} 次',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                Text(
+                  progress.completed >= progress.target
+                      ? '已达到目标'
+                      : '还差 ${progress.target - progress.completed} 次',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             LinearProgressIndicator(
               value: (progress.completed / progress.target).clamp(0.0, 1.0),
               semanticsLabel: '学期体锻进度',
+              minHeight: 7,
+              borderRadius: BorderRadius.circular(8),
             ),
             const SizedBox(height: 12),
-            const Text('在健康云查询后填写已完成次数。进度仅保存在本机。'),
-            _numberField(_completed, '已完成', 0),
-            _numberField(_target, '学期目标', 1),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: _saving ? null : _save,
-              child: Text(_saving ? '保存中…' : '保存进度'),
+            Text(
+              '请按健康云查询结果填写，进度仅保存在本机。',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 22),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final compact =
+                    constraints.maxWidth < 310 ||
+                    MediaQuery.textScalerOf(context).scale(16) > 20;
+                final width = compact
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth - 12) / 2;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 18,
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: _numberField(_completed, '已完成', 0),
+                    ),
+                    SizedBox(
+                      width: width,
+                      child: _numberField(_target, '学期目标', 1),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _saving ? null : _save,
+                child: const Text('保存进度'),
+              ),
             ),
           ],
         ),
