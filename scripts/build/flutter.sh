@@ -42,9 +42,17 @@ fi
   "${flutter_command[@]}" pub get --enforce-lockfile
   # TD 手动打包使用原生平台检查和归档步骤，保留开发分支的默认构建方式。
   td_package=false
-  if [[ ${GITHUB_EVENT_NAME:-} == workflow_dispatch && ${GITHUB_REF:-} == refs/heads/td-packages ]]; then
+  if [[ ${GITHUB_EVENT_NAME:-} == workflow_dispatch && ( ${GITHUB_REF:-} == refs/heads/td-packages || ${GITHUB_REF:-} == refs/heads/td-android ) ]]; then
     td_package=true
     mode=release
+    # 避免 Android 构建时全程序链接优化与 Gradle 同时占用大量内存。
+    if [[ $platform == android-apk ]]; then
+      export CARGO_PROFILE_RELEASE_LTO=off
+      export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+      export CARGO_PROFILE_RELEASE_OPT_LEVEL=1
+      export CARGO_BUILD_JOBS=2
+      export GRADLE_OPTS='-Dorg.gradle.workers.max=2 -Dorg.gradle.jvmargs=-Xmx3072m'
+    fi
     echo "::notice::UBAA-TD Release 构建，原生检查流程的归档名仍含 debug"
   fi
   case "$platform" in

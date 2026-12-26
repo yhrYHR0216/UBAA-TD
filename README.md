@@ -32,7 +32,7 @@
 
 ### 构建此分支
 
-在 `td-packages` 分支手动运行「Flutter 原生平台构建」可生成 Windows x64 目录和三个架构的未签名 Android APK。任务沿用上游包含 `debug` 的归档名称，实际编译模式为 Release。Windows 目录使用 `scripts/release/platforms/windows.iss` 打包，Android 包使用独立的本机密钥签名。请从本分支的 Releases 下载签名后的 APK。其他分支保持上游构建模式。
+在 `td-packages` 分支手动运行「Flutter 原生平台构建」可生成 Windows x64 目录和三个架构的未签名 Android APK。单独重建 Android 可选择同一提交的 `td-android` 分支。任务沿用上游包含 `debug` 的归档名称，实际编译模式为 Release。Windows 目录使用 `scripts/release/platforms/windows.iss` 打包，Android 包使用独立的本机密钥签名。请从本分支的 Releases 下载签名后的 APK。其他分支保持上游构建模式。
 
 ## 为什么选择 UBAA
 
