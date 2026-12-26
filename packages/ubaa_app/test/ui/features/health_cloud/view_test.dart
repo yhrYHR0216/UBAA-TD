@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ubaa_app/domain.dart';
 import 'package:ubaa_app/src/ui/features/health_cloud/mascot.dart';
+import 'package:ubaa_app/src/ui/features/health_cloud/td_exercise.dart';
 import 'package:ubaa_app/src/ui/features/health_cloud/view.dart';
 
 const latest = HealthCloudYear(year: 2026, key: '2026-2027_1');
@@ -32,6 +34,46 @@ Future<void> mount(WidgetTester tester, ReadHealthCloud read) =>
     );
 
 void main() {
+  testWidgets('校方 HTTPS 入口由浏览器打开，校园网地址可复制', (tester) async {
+    final platform = tester.binding.defaultBinaryMessenger;
+    Object? copied;
+    Uri? opened;
+    platform.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = call.arguments;
+      return null;
+    });
+    addTearDown(
+      () => platform.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: TdExercisePage(
+          access: TdExerciseAccess(
+            read: () async => null,
+            save: (_) async {},
+            openUrl: (url) async {
+              opened = url;
+              return url.isScheme('https');
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final pageScroll = find.byType(Scrollable).first;
+    final copy = find.text('复制校园网健康云地址');
+    await tester.scrollUntilVisible(copy, 200, scrollable: pageScroll);
+    await tester.tap(copy);
+    await tester.pumpAndSettle();
+    expect(copied, {'text': 'http://10.212.28.38/index.php'});
+    expect(opened, isNull);
+    final vpn = find.text('北航 VPN');
+    await tester.scrollUntilVisible(vpn, 200, scrollable: pageScroll);
+    await tester.tap(vpn);
+    await tester.pumpAndSettle();
+    expect(opened, Uri.https('e.buaa.edu.cn', '/'));
+  });
+
   testWidgets('体测读取失败时仍可记录体锻进度并重新打开', (tester) async {
     var progress = (completed: 3, target: 32);
     await tester.pumpWidget(

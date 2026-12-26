@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:ubaa_app/domain.dart';
 
 import '../../common/section.dart';
@@ -75,6 +76,21 @@ class _TdExercisePageState extends State<TdExercisePage> {
     }
     if (mounted) {
       UbaaFeedback.show(context, '无法打开浏览器', kind: UbaaFeedbackKind.error);
+    }
+  }
+
+  Future<void> _copyCampusUrl() async {
+    try {
+      await Clipboard.setData(
+        const ClipboardData(text: 'http://10.212.28.38/index.php'),
+      );
+      if (mounted) {
+        UbaaFeedback.show(context, '已复制健康云地址', kind: UbaaFeedbackKind.success);
+      }
+    } on Object {
+      if (mounted) {
+        UbaaFeedback.show(context, '复制失败，请重试', kind: UbaaFeedbackKind.error);
+      }
     }
   }
 
@@ -163,10 +179,10 @@ class _TdExercisePageState extends State<TdExercisePage> {
             const SizedBox(height: 16),
             const UiSectionTitle('校方入口'),
             ListTile(
-              title: const Text('健康云'),
-              subtitle: const Text('校园网内查询官方次数'),
-              trailing: const Icon(Icons.open_in_new),
-              onTap: () => _open('http://10.212.28.38/index.php'),
+              title: const Text('复制校园网健康云地址'),
+              subtitle: const Text('在校园网内粘贴到浏览器查询官方次数'),
+              trailing: const Icon(Icons.copy),
+              onTap: _copyCampusUrl,
             ),
             ListTile(
               title: const Text('北航 VPN'),
