@@ -178,6 +178,7 @@ class _UbaaAppHostState extends State<UbaaAppHost> with WidgetsBindingObserver {
       bykcFilterStore: _stores.bykcFilter,
       reminderStore: _stores.reminder,
       cgyyDefaultsStore: _stores.cgyyDefaults,
+      tdProgressStore: _stores.tdProgress,
       gradeScoreStore: widget.gradeScoreStore,
     );
     _readySession?.phase.removeListener(_onPhase);

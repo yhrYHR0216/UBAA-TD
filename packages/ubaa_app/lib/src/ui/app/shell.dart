@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:ubaa_app/domain.dart';
+
 import '../common/feature_detail.dart'
     show FeatureDetailView, FeatureSearchMemoryScope;
 import '../common/feature_feed_controller.dart';
@@ -205,11 +207,13 @@ class UbaaMainShell extends StatefulWidget {
   const UbaaMainShell({
     required this.host,
     this.initialDestination = UiDestination.home,
+    this.tdExercise,
     super.key,
   });
 
   final UbaaShellHost host;
   final UiDestination initialDestination;
+  final TdExerciseAccess? tdExercise;
 
   @override
   State<UbaaMainShell> createState() => _UbaaMainShellState();

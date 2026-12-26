@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ubaa_app/domain.dart';
+
 import '../../features/bhpan/view.dart';
 import '../../features/cloud_print/access.dart';
 import '../../features/cloud_print/view.dart';
@@ -56,6 +57,7 @@ class UiShellUtilityBody extends StatelessWidget {
     required this.libraryLoans,
     required this.onLoadAppVersion,
     required this.onOpenAppLink,
+    this.tdExercise,
     this.appUpdate,
     super.key,
   });
@@ -68,6 +70,7 @@ class UiShellUtilityBody extends StatelessWidget {
   final CloudPrintAccess? cloudPrintAccess;
   final IhomeService? ihomeService;
   final ReadHealthCloud? healthCloudRead;
+  final TdExerciseAccess? tdExercise;
   final ReadDormitory? dormitoryRead;
   final FinanceService? financeService;
   final UiLibraryLoansConfig libraryLoans;
@@ -95,7 +98,11 @@ class UiShellUtilityBody extends StatelessWidget {
       connecting: connecting,
       service: ihomeService,
     ),
-    ShellUtility.healthCloud => HealthCloudView(read: healthCloudRead),
+    ShellUtility.healthCloud => HealthCloudView(
+      key: ValueKey(scopeKey),
+      read: healthCloudRead,
+      tdExercise: tdExercise,
+    ),
     ShellUtility.dormitory => DormitoryView(
       key: ValueKey(scopeKey),
       scopeKey: scopeKey,

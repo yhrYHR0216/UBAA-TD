@@ -1,3 +1,4 @@
+import 'package:ubaa_app/domain.dart';
 import 'package:ubaa_app/platform.dart';
 import 'package:ubaa_app/ui.dart';
 
@@ -11,6 +12,7 @@ final class HostStores {
     required this.bykcFilter,
     required this.cgyyDefaults,
     required this.recentFeature,
+    required this.tdProgress,
   });
 
   factory HostStores.resolve({
@@ -60,6 +62,24 @@ final class HostStores {
       recentFeature:
           recentFeature ??
           PreferencesRecentFeatureStore(scope: scope, values: storeValues),
+      tdProgress: AccountPreferences<TdProgress>(
+        scope: scope,
+        kind: 'td_progress',
+        values: placeValues,
+        decode: (value) => switch (value) {
+          {'completed': final int completed, 'target': final int target}
+              when completed >= 0 &&
+                  completed <= 9999 &&
+                  target >= 1 &&
+                  target <= 9999 =>
+            (completed: completed, target: target),
+          _ => throw const FormatException('无效体锻进度'),
+        },
+        encode: (value) => {
+          'completed': value.completed,
+          'target': value.target,
+        },
+      ),
     );
   }
 
@@ -70,4 +90,5 @@ final class HostStores {
   final BykcCourseFilterStore bykcFilter;
   final CgyyReservationDefaultsStore cgyyDefaults;
   final RecentFeatureStore recentFeature;
+  final AccountPreferences<TdProgress> tdProgress;
 }

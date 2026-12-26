@@ -13,6 +13,7 @@ class HostLocalDataStores {
     required this.bykcFilterStore,
     required this.reminderStore,
     required this.cgyyDefaultsStore,
+    this.tdProgressStore,
     this.gradeScoreStore,
     this.receipt,
     this.gateway,
@@ -24,6 +25,7 @@ class HostLocalDataStores {
   final BykcCourseFilterStore bykcFilterStore;
   final YgdkReminderStore reminderStore;
   final CgyyReservationDefaultsStore cgyyDefaultsStore;
+  final AccountPreferences<TdProgress>? tdProgressStore;
   final GradeScoreStore? gradeScoreStore;
   final AccountPreferences<String>? receipt;
   final ScheduleWidgetGateway? gateway;
@@ -63,6 +65,7 @@ class HostLocalDataStores {
         recentFeatureStore.clearAccount,
         placeStore.clearAccount,
         campusPreferenceStore.clearAccount,
+        ?tdProgressStore?.clear,
       ]) {
         try {
           await clear(identity);

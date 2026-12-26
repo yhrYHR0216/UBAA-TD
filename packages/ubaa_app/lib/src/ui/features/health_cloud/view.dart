@@ -8,14 +8,16 @@ import '../../common/error_card.dart' show uiErrorDetailsAction;
 import 'events.dart';
 import 'measurements.dart';
 import 'switches.dart';
+import 'td_exercise.dart';
 
 const healthCloudTitle = '健康云';
 const healthCloudAssets = 'assets/health_cloud';
 
 class HealthCloudView extends StatefulWidget {
-  const HealthCloudView({super.key, required this.read});
+  const HealthCloudView({super.key, required this.read, this.tdExercise});
 
   final ReadHealthCloud? read;
+  final TdExerciseAccess? tdExercise;
 
   @override
   State<HealthCloudView> createState() => _HealthCloudViewState();
@@ -192,6 +194,22 @@ class _HealthCloudViewState extends State<HealthCloudView> {
       final inset = (constraints.maxWidth * .035).clamp(10.0, 30.0);
       return Column(
         children: [
+          if (widget.tdExercise case final access?)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => TdExercisePage(access: access),
+                    ),
+                  ),
+                  icon: const Icon(Icons.directions_run_outlined),
+                  label: const Text('体锻（TD）'),
+                ),
+              ),
+            ),
           if (_page?.years case final years? when years.isNotEmpty)
             _buildYearHeader(years, inset),
           Expanded(

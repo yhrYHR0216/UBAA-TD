@@ -255,6 +255,14 @@ class _AuthenticatedHostState extends State<AuthenticatedHost>
     return UbaaMainShell(
       key: _shellKey,
       initialDestination: widget.initialDestination,
+      tdExercise: TdExerciseAccess(
+        read: () => _stores.tdProgress.read(_auth.accountKey),
+        save: (progress) async {
+          if (!_auth.isActive) throw StateError('当前账号已退出');
+          await _stores.tdProgress.write(_auth.accountKey, progress);
+        },
+        openUrl: widget.inputs.openExternalUrl,
+      ),
       host: _HostShellAdapter(
         session: _session,
         auth: _auth,

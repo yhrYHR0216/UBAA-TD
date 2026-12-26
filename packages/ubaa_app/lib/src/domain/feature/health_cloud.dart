@@ -40,3 +40,17 @@ final class HealthCloudPage {
 }
 
 typedef ReadHealthCloud = Future<HealthCloudPage> Function(String? year);
+
+typedef TdProgress = ({int completed, int target});
+
+final class TdExerciseAccess {
+  const TdExerciseAccess({
+    required this.read,
+    required this.save,
+    required this.openUrl,
+  });
+
+  final Future<TdProgress?> Function() read;
+  final Future<void> Function(TdProgress) save;
+  final Future<bool> Function(Uri) openUrl;
+}

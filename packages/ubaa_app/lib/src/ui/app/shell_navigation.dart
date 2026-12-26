@@ -425,6 +425,7 @@ extension UbaaShellNavigation on _UbaaMainShellState {
           cloudPrintAccess: _host.cloudPrintService,
           ihomeService: _host.ihomeService,
           healthCloudRead: _host.healthCloudRead,
+          tdExercise: widget.tdExercise,
           dormitoryRead: _host.dormitoryRead,
           financeService: _host.financeService,
           libraryLoans: UiLibraryLoansConfig(

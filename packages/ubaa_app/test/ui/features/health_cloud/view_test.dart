@@ -32,6 +32,41 @@ Future<void> mount(WidgetTester tester, ReadHealthCloud read) =>
     );
 
 void main() {
+  testWidgets('体测读取失败时仍可记录体锻进度并重新打开', (tester) async {
+    var progress = (completed: 3, target: 32);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HealthCloudView(
+            read: (_) async => throw StateError('离线'),
+            tdExercise: TdExerciseAccess(
+              read: () async => progress,
+              save: (value) async => progress = value,
+              openUrl: (_) async => true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('体锻（TD）'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 / 32 次'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).first, '-1');
+    await tester.tap(find.text('保存进度'));
+    await tester.pumpAndSettle();
+    expect(progress, (completed: 3, target: 32));
+    await tester.enterText(find.byType(TextFormField).first, '5');
+    await tester.tap(find.text('保存进度'));
+    await tester.pumpAndSettle();
+    expect(progress, (completed: 5, target: 32));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('体锻（TD）'));
+    await tester.pumpAndSettle();
+    expect(find.text('5 / 32 次'), findsOneWidget);
+  });
+
   testWidgets('体重的任意一端都能围绕中心对称伸缩', (tester) async {
     await mount(tester, (_) async => page(latest, 68));
     await tester.pumpAndSettle();
