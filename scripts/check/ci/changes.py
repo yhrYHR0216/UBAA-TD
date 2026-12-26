@@ -245,6 +245,14 @@ def main():
     if sys.argv[1:] == ['native-matrix']:
         targets = json.loads(raw) if (raw := os.environ.get('BUILD_TARGETS')) else build_targets(None)
         values = {'matrix': native_matrix(targets), 'ohos': 'ohos' in targets}
+        # TD 专用分支只在手动打包时生成 Windows 和 Android 发布版。
+        if (not raw and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+                and os.environ.get('GITHUB_REF') == 'refs/heads/td-packages'):
+            rows = native_matrix(['windows', 'android-apk'])['include']
+            values = {'matrix': {'include': [
+                dict(row, label=row['label'] + ' Release / CI',
+                     artifact=row['artifact'].replace('/Debug', '/Release')) for row in rows
+            ]}, 'ohos': False}
         if not os.environ.get('GITHUB_OUTPUT'):
             return print(json.dumps(values['matrix'], separators=(',', ':')))
     else:

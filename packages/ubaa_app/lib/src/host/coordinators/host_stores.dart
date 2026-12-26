@@ -72,12 +72,22 @@ final class HostStores {
                   completed <= 9999 &&
                   target >= 1 &&
                   target <= 9999 =>
-            (completed: completed, target: target),
+            TdProgress(
+              completed: completed,
+              target: target,
+              date: value['date'] as String?,
+              periods: Set.unmodifiable([
+                for (final name in (value['periods'] as List? ?? const []))
+                  TdPeriod.values.byName(name as String),
+              ]),
+            ),
           _ => throw const FormatException('无效体锻进度'),
         },
         encode: (value) => {
           'completed': value.completed,
           'target': value.target,
+          'date': value.date,
+          'periods': [for (final period in value.periods) period.name],
         },
       ),
     );

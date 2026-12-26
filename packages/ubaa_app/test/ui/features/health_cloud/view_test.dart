@@ -34,6 +34,53 @@ Future<void> mount(WidgetTester tester, ReadHealthCloud read) =>
     );
 
 void main() {
+  test('运动记录跨北京时间零点重置，学期数保持不变', () {
+    final late = DateTime.utc(2026, 12, 25, 15, 59);
+    final next = late.add(const Duration(minutes: 1));
+    final first = const TdProgress(completed: 10).toggle(TdPeriod.noon, late);
+    expect(first.onDay(late), {TdPeriod.noon});
+    expect(first.onDay(next), isEmpty);
+    final second = first.toggle(TdPeriod.morning, next);
+    expect(second.onDay(next), {TdPeriod.morning});
+    expect(second.completed, 10);
+    expect(second.toggle(TdPeriod.morning, next).onDay(next), isEmpty);
+  });
+
+  testWidgets('今日勾选独立保存，重新进入可撤销', (tester) async {
+    var data = const TdProgress(completed: 2);
+    Future<void> open() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TdExercisePage(
+            key: UniqueKey(),
+            access: TdExerciseAccess(
+              read: () async => data,
+              save: (value) async => data = value,
+              openUrl: (_) async => true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('早上'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+    }
+
+    await open();
+    await tester.tap(find.text('早上'));
+    await tester.pumpAndSettle();
+    expect(data.periods, {TdPeriod.morning});
+    await open();
+    expect(find.text('今日已记录 1 个时段'), findsOneWidget);
+    await tester.tap(find.text('早上'));
+    await tester.pumpAndSettle();
+    expect(data.periods, isEmpty);
+    expect(data.completed, 2);
+  });
+
   testWidgets('校方 HTTPS 入口由浏览器打开，校园网地址可复制', (tester) async {
     final platform = tester.binding.defaultBinaryMessenger;
     Object? copied;
@@ -75,7 +122,7 @@ void main() {
   });
 
   testWidgets('体测读取失败时仍可记录体锻进度并重新打开', (tester) async {
-    var progress = (completed: 3, target: 32);
+    var progress = const TdProgress(completed: 3);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -97,11 +144,17 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, '-1');
     await tester.tap(find.text('保存进度'));
     await tester.pumpAndSettle();
-    expect(progress, (completed: 3, target: 32));
+    expect(
+      (completed: progress.completed, target: progress.target),
+      (completed: 3, target: 32),
+    );
     await tester.enterText(find.byType(TextFormField).first, '5');
     await tester.tap(find.text('保存进度'));
     await tester.pumpAndSettle();
-    expect(progress, (completed: 5, target: 32));
+    expect(
+      (completed: progress.completed, target: progress.target),
+      (completed: 5, target: 32),
+    );
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tester.tap(find.text('体锻（TD）'));

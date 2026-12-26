@@ -119,6 +119,7 @@ android {
             }
         }
         release {
+            applicationIdSuffix = ".td"
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             } else {

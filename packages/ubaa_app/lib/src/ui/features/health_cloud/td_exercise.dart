@@ -24,17 +24,29 @@ class _TdExercisePageState extends State<TdExercisePage> {
   TdProgress? _progress;
   bool _loading = true;
   bool _saving = false;
+  Timer? _midnight;
+
+  void _scheduleNewDay() {
+    final now = TdProgress.beijing(DateTime.now());
+    final tomorrow = DateTime.utc(now.year, now.month, now.day + 1);
+    _midnight = Timer(tomorrow.difference(now), () {
+      if (!mounted) return;
+      setState(() {});
+      _scheduleNewDay();
+    });
+  }
 
   @override
   void initState() {
     super.initState();
+    _scheduleNewDay();
     unawaited(_load());
   }
 
   Future<void> _load() async {
     setState(() => _loading = true);
     try {
-      final progress = await widget.access.read() ?? (completed: 0, target: 32);
+      final progress = await widget.access.read() ?? const TdProgress();
       if (!mounted) return;
       _completed.text = '${progress.completed}';
       _target.text = '${progress.target}';
@@ -48,15 +60,25 @@ class _TdExercisePageState extends State<TdExercisePage> {
 
   Future<void> _save() async {
     if (_saving || !_form.currentState!.validate()) return;
-    final progress = (
-      completed: int.parse(_completed.text),
-      target: int.parse(_target.text),
+    final current = _progress!;
+    await _persist(
+      TdProgress(
+        completed: int.parse(_completed.text),
+        target: int.parse(_target.text),
+        date: current.date,
+        periods: current.periods,
+      ),
     );
+  }
+
+  Future<void> _persist(TdProgress progress, {bool daily = false}) async {
+    if (_saving) return;
     setState(() => _saving = true);
     try {
       await widget.access.save(progress);
       if (!mounted) return;
       setState(() => _progress = progress);
+      if (daily) return;
       FocusScope.of(context).unfocus();
       UbaaFeedback.show(context, '已保存体锻进度', kind: UbaaFeedbackKind.success);
     } on Object {
@@ -138,8 +160,44 @@ class _TdExercisePageState extends State<TdExercisePage> {
     ),
   );
 
+  Widget _dailyPeriods() {
+    final today = DateTime.now();
+    final progress = _progress;
+    final checked = progress?.onDay(today);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const UiSectionTitle('TD 线每日参考时段（北京时间）'),
+        Card(
+          child: Column(
+            children: [
+              if (checked != null)
+                ListTile(
+                  title: Text('今日已记录 ${checked.length} 个时段'),
+                  subtitle: const Text('勾选后自动保存在本机，次日清空。学期次数请单独核对。'),
+                ),
+              for (final period in TdPeriod.values)
+                CheckboxListTile(
+                  value: checked?.contains(period) ?? false,
+                  title: Text(period.label),
+                  subtitle: Text(period.hours),
+                  onChanged: _saving || progress == null || _loading
+                      ? null
+                      : (_) => _persist(
+                          progress.toggle(period, DateTime.now()),
+                          daily: true,
+                        ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   void dispose() {
+    _midnight?.cancel();
     _completed.dispose();
     _target.dispose();
     super.dispose();
@@ -166,16 +224,7 @@ class _TdExercisePageState extends State<TdExercisePage> {
                 trailing: TextButton(onPressed: _load, child: const Text('重试')),
               ),
             const SizedBox(height: 16),
-            const UiSectionTitle('TD 线每日参考时段（北京时间）'),
-            const Card(
-              child: Column(
-                children: [
-                  ListTile(title: Text('早上'), trailing: Text('07:30–10:00')),
-                  ListTile(title: Text('中午'), trailing: Text('11:30–14:00')),
-                  ListTile(title: Text('下午'), trailing: Text('15:30–20:00')),
-                ],
-              ),
-            ),
+            _dailyPeriods(),
             const SizedBox(height: 16),
             const UiSectionTitle('校方入口'),
             ListTile(

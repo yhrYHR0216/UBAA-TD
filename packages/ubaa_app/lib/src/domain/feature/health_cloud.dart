@@ -41,7 +41,50 @@ final class HealthCloudPage {
 
 typedef ReadHealthCloud = Future<HealthCloudPage> Function(String? year);
 
-typedef TdProgress = ({int completed, int target});
+enum TdPeriod {
+  morning('早上', '07:30–10:00'),
+  noon('中午', '11:30–14:00'),
+  afternoon('下午', '15:30–20:00');
+
+  const TdPeriod(this.label, this.hours);
+  final String label;
+  final String hours;
+}
+
+/// 当日勾选是个人运动记录，学期累计以本人从健康云核对的次数为准。
+final class TdProgress {
+  const TdProgress({
+    this.completed = 0,
+    this.target = 32,
+    this.date,
+    this.periods = const {},
+  });
+
+  final int completed;
+  final int target;
+  final String? date;
+  final Set<TdPeriod> periods;
+
+  static DateTime beijing(DateTime instant) =>
+      instant.toUtc().add(const Duration(hours: 8));
+
+  static String day(DateTime instant) =>
+      beijing(instant).toIso8601String().substring(0, 10);
+
+  Set<TdPeriod> onDay(DateTime instant) =>
+      date == day(instant) ? periods : const <TdPeriod>{};
+
+  TdProgress toggle(TdPeriod period, DateTime instant) {
+    final checked = {...onDay(instant)};
+    if (!checked.remove(period)) checked.add(period);
+    return TdProgress(
+      completed: completed,
+      target: target,
+      date: day(instant),
+      periods: Set.unmodifiable(checked),
+    );
+  }
+}
 
 final class TdExerciseAccess {
   const TdExerciseAccess({

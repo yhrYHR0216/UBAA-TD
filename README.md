@@ -2,14 +2,14 @@
 
 <img src="packages/ubaa_app/assets/icons/app_icon.png" width="112" alt="UBAA 图标">
 
-# UBAA
+# UBAA-TD
 
 **智慧北航 Remake：北航学生的一站式校园助手**
 
 课表、作业、成绩、选课、预约、日程和云盘，一个应用全部搞定。
 
-[![最新版本](https://img.shields.io/github/v/release/BUAASubnet/UBAA?include_prereleases&label=%E7%89%88%E6%9C%AC&color=2f7cf6)](https://github.com/BUAASubnet/UBAA/releases)
-[![下载量](https://img.shields.io/github/downloads/BUAASubnet/UBAA/total?label=%E4%B8%8B%E8%BD%BD&color=2fb67c)](https://github.com/BUAASubnet/UBAA/releases)
+[![最新版本](https://img.shields.io/github/v/release/yhrYHR0216/UBAA-TD?include_prereleases&label=%E7%89%88%E6%9C%AC&color=2f7cf6)](https://github.com/yhrYHR0216/UBAA-TD/releases)
+[![下载量](https://img.shields.io/github/downloads/yhrYHR0216/UBAA-TD/total?label=%E4%B8%8B%E8%BD%BD&color=2fb67c)](https://github.com/yhrYHR0216/UBAA-TD/releases)
 [![Stars](https://img.shields.io/github/stars/BUAASubnet/UBAA?style=flat&logo=github&label=Stars)](https://github.com/BUAASubnet/UBAA/stargazers)
 [![许可证](https://img.shields.io/github/license/BUAASubnet/UBAA?label=%E8%AE%B8%E5%8F%AF%E8%AF%81)](LICENSE)
 
@@ -26,9 +26,13 @@
 
 ## 体锻（TD）
 
-这是 UBAA 的体锻进度管理分支。登录后打开「校园 → 健康云 → 体锻（TD）」，可填写本学期完成次数和目标、查看每日参考开放时段，以及打开北航健康云查询官方次数。手动记录保存在当前账号的本机数据中。
+这是 [UBAA](https://github.com/BUAASubnet/UBAA) 的体锻进度管理分支。登录后打开「校园 → 健康云 → 体锻（TD）」，可填写本学期完成次数和目标、勾选当天运动时段，通过北航 WebVPN 或复制校园网健康云地址查询官方次数。记录仅保存在当前账号的本机数据中。每日勾选按北京时间零点重置，不改动学期累计次数，也不会向校方提交签到。
 
 体锻进度功能参考了 [AutoTD 的公开使用说明](https://github.com/DeNeRATe-cool/AutoTD)。分支安装包在 [UBAA-TD Releases](https://github.com/yhrYHR0216/UBAA-TD/releases) 发布。
+
+### 构建此分支
+
+在 `td-packages` 分支手动运行「Flutter 原生平台构建」可生成 Windows x64 目录和三个架构的未签名 Android APK。任务沿用上游包含 `debug` 的归档名称，实际编译模式为 Release。Windows 目录使用 `scripts/release/platforms/windows.iss` 打包，Android 包使用独立的本机密钥签名。请从本分支的 Releases 下载签名后的 APK。其他分支保持上游构建模式。
 
 ## 为什么选择 UBAA
 
@@ -53,7 +57,7 @@
 
 ## 快速开始
 
-1. 在 [Releases](https://github.com/BUAASubnet/UBAA/releases) 下载对应平台的安装包。
+1. 在 [Releases](https://github.com/yhrYHR0216/UBAA-TD/releases) 下载对应平台的安装包。
 2. 打开应用，用北航统一认证账号登录。应用会根据网络环境自动选择直连或学校 WebVPN，无需手动切换连接模式。
 3. 登录后进入首页，所有功能都在底部导航（手机）或侧栏（电脑）里。
 

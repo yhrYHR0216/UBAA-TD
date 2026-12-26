@@ -40,6 +40,13 @@ fi
 (
   cd "$app_root"
   "${flutter_command[@]}" pub get --enforce-lockfile
+  # TD 手动打包使用原生平台检查和归档步骤，保留开发分支的默认构建方式。
+  td_package=false
+  if [[ ${GITHUB_EVENT_NAME:-} == workflow_dispatch && ${GITHUB_REF:-} == refs/heads/td-packages ]]; then
+    td_package=true
+    mode=release
+    echo "::notice::UBAA-TD Release 构建，原生检查流程的归档名仍含 debug"
+  fi
   case "$platform" in
     host)
       case "$(uname -s)" in
@@ -65,6 +72,11 @@ fi
           flutter_build apk --"$mode" "--target-platform=$ANDROID_TARGET" ;;
         *) printf 'error: 不支持的 Android 构建架构\n' >&2; exit 2 ;;
       esac
+      if [[ $td_package == true ]]; then
+        # 既有跨平台任务通过固定文件名收集 APK，保留原始未签名文件供本机签名。
+        local_apks=build/app/outputs/flutter-apk
+        cp "$local_apks/app-release.apk" "$local_apks/app-debug.apk"
+      fi
       ;;
     android-appbundle) flutter_build appbundle --"$mode" ;;
     ios-simulator)
